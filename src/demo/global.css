@@ -1,0 +1,51 @@
+/* The parts of the FiQCI site's global.css that reach the estimator. */
+@import 'tailwindcss' source('..');
+@import '@fontsource-variable/inter';
+@import '@cscfi/csc-ui/css/tokens.css';
+@import '@cscfi/csc-ui/css/tailwind-theme.css';
+
+@plugin '@tailwindcss/typography';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme {
+  --font-sans:
+    'Inter Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+    'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+@theme inline {
+  --color-fiqci-link: var(--fiqci-link);
+}
+
+:root {
+  --fiqci-link: var(--color-sky-800);
+}
+
+[data-theme='dark'] {
+  --fiqci-link: var(--color-sky-300);
+  --c-primary-hover: var(--c-primary-50);
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+
+  [data-theme='dark'] *,
+  [data-theme='dark'] ::after,
+  [data-theme='dark'] ::before,
+  [data-theme='dark'] ::backdrop,
+  [data-theme='dark'] ::file-selector-button {
+    border-color: var(--c-border);
+  }
+}
+
+h2 {
+  font-size: 28px !important;
+  @apply font-bold;
+}
