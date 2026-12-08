@@ -1,0 +1,55 @@
+---
+import '../demo/global.css';
+import ResourceEstimator from '../ResourceEstimator.astro';
+---
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>QPU Resource Estimator (demo)</title>
+    <link rel="icon" href="data:," />
+    <script is:inline>
+      (() => {
+        const media = window.matchMedia('(prefers-color-scheme: dark)');
+        const stored = () => { try { return localStorage.getItem('theme'); } catch { return null; } };
+        document.documentElement.dataset.theme = stored() || (media.matches ? 'dark' : 'light');
+      })();
+    </script>
+  </head>
+  <body class="flex flex-col min-h-screen dark:bg-surface dark:text-on-surface">
+    <header class="sticky top-0 bg-surface z-40 min-h-16 flex items-center justify-between px-8 lg:px-[100px] shadow-sm">
+      <span class="font-bold text-lg">FiQCI <span class="font-normal text-sm opacity-70">(demo shell)</span></span>
+      <button type="button" id="theme-toggle" class="cursor-pointer px-3 py-1.5 border hover:bg-gray-100 dark:hover:bg-surface-muted">Switch theme</button>
+    </header>
+
+    <main class="block flex-[1_0]" aria-label="Content">
+      <div class="min-h-[250px] h-[250px] flex items-center bg-gradient-to-r from-[#0D2B53] to-[#1d6fa5]">
+        <div class="mx-8 lg:mx-[100px] bg-[#0D2B53] w-fit font-bold text-white leading-tight">
+          <h1 class="text-4xl px-5 py-4 sm:px-6 sm:py-5 md:px-10 md:py-7">QPU Resource Estimator</h1>
+        </div>
+      </div>
+      <div class="flex flex-col items-top mb-2">
+        <div class="mx-2 sm:mx-8 lg:mx-[100px] flex flex-col min-[2600px]:mx-auto min-[2600px]:w-[50vw]">
+          <nav class="col-span-2 mt-4 mb-4 text-sm" aria-label="Breadcrumbs">
+            <a class="text-fiqci-link" href="#">Home</a> / QPU Resource Estimator
+          </nav>
+          <ResourceEstimator />
+        </div>
+      </div>
+    </main>
+
+    <footer class="bg-gray-100 dark:bg-surface-muted text-gray-700 dark:text-on-surface-muted text-sm px-8 lg:px-[100px] py-10">
+      Site footer
+    </footer>
+
+    <script>
+      document.getElementById('theme-toggle')?.addEventListener('click', () => {
+        const root = document.documentElement;
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try { localStorage.setItem('theme', next); } catch {}
+      });
+    </script>
+  </body>
+</html>
