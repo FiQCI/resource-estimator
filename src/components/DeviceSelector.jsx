@@ -1,48 +1,9 @@
 import React from 'react';
 import vttQ50Image from '../assets/vtt-q50.jpg';
 import aaltoQ20Image from '../assets/aalto-q20.jpg';
-
-const fontFamily = '-apple-system,BlinkMacSystemFont,"Roboto","Segoe UI","Helvetica Neue","Lucida Grande",Arial,sans-serif';
+import { PANEL, PANEL_TITLE } from './classes';
 
 const DeviceCard = ({ title, image, isSelected, onClick }) => {
-	// Force styles with inline styling to override index.css
-	const cardStyle = {
-		backgroundColor: 'white',
-		padding: '0.7rem',
-		borderRadius: '0.35rem',
-		boxShadow: isSelected ? 'none' : '0 1px 2px rgba(0, 0, 0, 0.05)',
-		cursor: 'pointer',
-		transition: 'all 0.2s',
-		height: '100%',
-		opacity: isSelected ? 1 : 0.5,
-		border: isSelected ? '1px solid #2e52a5' : '1px solid #e5e7eb',
-		boxSizing: 'border-box',
-		display: 'flex',
-		flexDirection: 'column',
-		alignItems: 'center',
-		position: 'relative',
-		overflow: 'hidden'
-	};
-
-	const highlightStyle = isSelected ? {
-		position: 'absolute',
-		top: 0,
-		left: 0,
-		bottom: 0,
-		width: '5px',
-		backgroundColor: '#2e52a5'
-	} : null;
-
-	const imgContainerStyle = {
-		marginBottom: '0.7rem',
-		width: '100%',
-		height: '9.8rem',
-		display: 'flex',
-		alignItems: 'center',
-		justifyContent: 'center',
-		padding: '0.35rem'
-	};
-
 	// Force event handler to be directly attached
 	const handleCardClick = (e) => {
 		e.preventDefault();
@@ -52,76 +13,35 @@ const DeviceCard = ({ title, image, isSelected, onClick }) => {
 	};
 
 	return (
-		<div
-			style={cardStyle}
-			className="device-card"
+		<button
+			type="button"
+			className={`device-card relative flex h-full w-full cursor-pointer flex-col items-center overflow-hidden border bg-surface p-3 transition ${isSelected ? 'border-primary' : 'border-border opacity-50 hover:opacity-75'}`}
 			onClick={handleCardClick}
 			data-selected={isSelected ? 'true' : 'false'}
-			role="button"
-			tabIndex={0}
-			onKeyDown={(e) => {
-				if (e.key === 'Enter' || e.key === ' ') {
-					handleCardClick(e);
-				}
-			}}
+			aria-pressed={isSelected}
 		>
-			{isSelected && <div style={highlightStyle}></div>}
-			<div style={imgContainerStyle}>
+			{isSelected && <span className="absolute inset-y-0 left-0 w-[5px] bg-primary" aria-hidden="true"></span>}
+			<span className="mb-3 flex h-[9.8rem] w-full items-center justify-center p-1.5">
 				<img
-					src={image}
+					src={image.src}
 					alt={`${title} device`}
-					style={{maxHeight: '100%', maxWidth: '100%', objectFit: 'contain'}}
+					className="max-h-full max-w-full object-contain"
 				/>
-			</div>
-			<h3 style={{
-				textAlign: 'center',
-				fontSize: '1.1rem',
-				fontWeight: '500',
-				color: '#333',
-				fontFamily: fontFamily,
-				margin: '0 0 0.35rem 0'
-			}}>
+			</span>
+			<span className="font-medium">
 				{title}
-			</h3>
-		</div>
+			</span>
+		</button>
 	);
 };
 
 const DeviceSelector = ({ selectedDevice, onDeviceSelect }) => {
-	// Container styles
-	const containerStyle = {
-		marginBottom: '1.05rem',
-		width: '100%',
-		backgroundColor: 'white',
-		padding: '1.05rem',
-		borderRadius: '0.7rem',
-		boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
-		boxSizing: 'border-box',
-		fontFamily: fontFamily
-	};
-
-	const gridStyle = {
-		display: 'grid',
-		gridTemplateColumns: 'repeat(2, 1fr)',
-		gap: '1.4rem',
-		width: '100%',
-		margin: '0 auto',
-		padding: '0.7rem'
-	};
-
 	return (
-		<div style={containerStyle}>
-			<h2 style={{
-				textAlign: 'center',
-				fontSize: '1.5rem',
-				fontWeight: '500',
-				color: '#333333',
-				margin: '0 0 1.05rem 0',
-				fontFamily: fontFamily
-			}}>
+		<section className={PANEL}>
+			<h3 className={`${PANEL_TITLE} mb-4`}>
 				Select Quantum Computer
-			</h2>
-			<div style={gridStyle}>
+			</h3>
+			<div className="grid grid-cols-2 gap-4">
 				<DeviceCard
 					title="VTT Q50"
 					image={vttQ50Image}
@@ -135,7 +55,7 @@ const DeviceSelector = ({ selectedDevice, onDeviceSelect }) => {
 					onClick={() => onDeviceSelect('aalto-q20')}
 				/>
 			</div>
-		</div>
+		</section>
 	);
 };
 

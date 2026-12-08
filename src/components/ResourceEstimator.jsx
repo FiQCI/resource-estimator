@@ -1,64 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useId } from 'react';
 import DeviceSelector from './DeviceSelector';
 import HistoryPanel from './HistoryPanel';
 import BasketPanel from './BasketPanel';
 import JobHistoryManager from '../utils/JobHistoryManager';
 import { DEVICE_PARAMS, calculateQPUSeconds } from '../utils/ResourceEstimatorModel';
 import { formatQPUTime } from '../utils/formatQPUTime';
-
-const fontFamily = '-apple-system,BlinkMacSystemFont,"Roboto","Segoe UI","Helvetica Neue","Lucida Grande",Arial,sans-serif';
+import { BUTTON_PRIMARY, BUTTON_SUCCESS, HIGHLIGHT, PANEL, PANEL_TITLE } from './classes';
 
 const ParameterInput = ({ label, value, onChange, hint, error, disabled = false }) => {
-	const inputContainerStyle = {
-		flex: '1 0 45%',
-		marginBottom: '0.75rem',
-		textAlign: 'left',
-		fontFamily: fontFamily,
-		padding: '0 0.4rem'
-	};
-
-	const labelStyle = {
-		display: 'block',
-		fontSize: '1.1rem',
-		fontWeight: '500',
-		color: disabled ? '#9CA3AF' : '#374151',
-		marginBottom: '0.35rem',
-		fontFamily: fontFamily
-	};
-
-	const hintStyle = {
-		display: 'block',
-		fontSize: '0.85rem',
-		color: '#6B7280',
-		marginTop: '0.25rem',
-		fontFamily: fontFamily
-	};
-
-	const errorStyle = {
-		display: 'block',
-		fontSize: '0.85rem',
-		color: '#DC2626',
-		marginTop: '0.25rem',
-		fontFamily: fontFamily,
-		fontWeight: '500'
-	};
-
-	const inputStyle = {
-		display: 'block',
-		width: '100%',
-		padding: '0.5rem 0.7rem',
-		backgroundColor: disabled ? '#F3F4F6' : 'white',
-		border: error ? '2px solid #DC2626' : '1px solid #D1D5DB',
-		borderRadius: '0.35rem',
-		boxSizing: 'border-box',
-		color: disabled ? '#9CA3AF' : '#000',
-		fontFamily: fontFamily,
-		fontSize: '1.1rem',
-		cursor: disabled ? 'not-allowed' : 'text',
-		// Hide up/down arrows for number inputs
-		WebkitAppearance: 'none',
-		MozAppearance: 'textfield'
-	};
+	const id = useId();
 
 	// Handle the input change to allow empty values
 	const handleInputChange = (e) => {
@@ -75,17 +25,23 @@ const ParameterInput = ({ label, value, onChange, hint, error, disabled = false 
 	};
 
 	return (
-		<div style={inputContainerStyle}>
-			<label style={labelStyle}>{label}</label>
+		<div className="min-w-48 flex-[1_0_40%]">
+			<label htmlFor={id} className={`mb-1.5 block font-medium ${disabled ? 'text-on-surface-disabled' : 'text-on-surface'}`}>{label}</label>
 			<input
+				id={id}
 				type="text"
+				inputMode="numeric"
 				value={value}
 				onChange={handleInputChange}
-				style={inputStyle}
+				className={`block w-full border bg-surface px-3 py-2 text-on-surface disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-on-surface-disabled ${error ? 'border-error outline-1 outline-error' : 'border-border'}`}
 				placeholder="Enter value"
 				disabled={disabled}
+				aria-invalid={error ? true : undefined}
+				aria-describedby={`${id}-note`}
 			/>
-			{error ? <span style={errorStyle}>{error}</span> : hint && <span style={hintStyle}>{hint}</span>}
+			{error
+				? <span id={`${id}-note`} className="mt-1 block text-sm font-medium text-on-surface-error">{error}</span>
+				: hint && <span id={`${id}-note`} className="mt-1 block text-sm text-on-surface-muted">{hint}</span>}
 		</div>
 	);
 };
@@ -217,99 +173,19 @@ const ResourceEstimator = () => {
 		}
 	};
 
-	// Styles for the main container with the new layout
-	const containerStyle = {
-		maxWidth: '100%',
-		margin: '0 auto',
-		display: 'flex',
-		fontFamily: fontFamily
-	};
-
-	// Left column styles for the estimator form
-	const leftColumnStyle = {
-		flex: '2',
-		marginRight: '1.05rem',
-	};
-
-	// Right column styles for history and basket
-	const rightColumnStyle = {
-		flex: '1',
-		minWidth: '300px',
-	};
-
-	const formContainerStyle = {
-		backgroundColor: 'white',
-		padding: '1.05rem',
-		borderRadius: '0.7rem',
-		boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
-		width: '100%',
-		boxSizing: 'border-box',
-		marginBottom: '1.05rem',
-		fontFamily: fontFamily
-	};
-
-	const buttonStyle = {
-		backgroundColor: '#2e52a5',
-		color: 'white',
-		fontWeight: '500',
-		padding: '0.55rem 1.4rem',
-		borderRadius: '0.35rem',
-		border: 'none',
-		cursor: 'pointer',
-		transition: 'background-color 0.2s',
-		fontFamily: fontFamily,
-		fontSize: '1.1rem'
-	};
-
-	const formInputsContainerStyle = {
-		display: 'flex',
-		flexWrap: 'wrap',
-		margin: '0 -0.4rem'
-	};
-
-	const resultContainerStyle = {
-		backgroundColor: 'white',
-		padding: '1.05rem',
-		borderRadius: '0.7rem',
-		boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
-		textAlign: 'center',
-		width: '100%',
-		boxSizing: 'border-box',
-		fontFamily: fontFamily,
-		marginBottom: '1.05rem'
-	};
-
-	const resultValueStyle = {
-		backgroundColor: '#f0f7ff',
-		padding: '0.7rem 1.4rem',
-		borderRadius: '0.7rem',
-		border: '1px solid #d0e3ff',
-		display: 'inline-block',
-		fontFamily: fontFamily
-	};
-
 	return (
-		<div style={containerStyle}>
+		<div className="grid grid-cols-1 gap-4 @3xl:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
 			{/* Left column with estimator form */}
-			<div style={leftColumnStyle}>
+			<div className="flex min-w-0 flex-col gap-4">
 				<DeviceSelector
 					selectedDevice={selectedDevice}
 					onDeviceSelect={setSelectedDevice}
 				/>
 
-				<div style={formContainerStyle}>
-					<h2 style={{
-						textAlign: 'center',
-						fontSize: '1.5rem',
-						fontWeight: '500',
-						color: '#333333',
-						margin: '0 0 1rem 0',
-						fontFamily: fontFamily
-					}}>
-						Input Parameters
-					</h2>
+				<section className={PANEL}>
+					<h3 className={`${PANEL_TITLE} mb-4`}>Input Parameters</h3>
 
-					<div style={formInputsContainerStyle}>
+					<div className="flex flex-wrap gap-x-4 gap-y-3">
 						<ParameterInput
 							label="Circuits in Batch"
 							value={formData.batches}
@@ -334,50 +210,32 @@ const ResourceEstimator = () => {
 
 					</div>
 
-					<div style={{marginTop: '1rem', textAlign: 'center'}}>
+					<div className="mt-5">
 						<button
+							type="button"
 							onClick={calculateQPU}
-							style={buttonStyle}
+							className={BUTTON_PRIMARY}
 						>
 							Calculate QPU Estimate
 						</button>
 					</div>
-				</div>
+				</section>
 
 				{estimatedQPU !== null && (
-					<>
-						<div style={resultContainerStyle}>
-							<h2 style={{
-								fontSize: '1.5rem',
-								fontWeight: '500',
-								color: '#333333',
-								margin: '0 0 0.7rem 0',
-								fontFamily: fontFamily
-							}}>
-								Estimate
-							</h2>
-							<div style={resultValueStyle}>
-								<div style={{
-									fontSize: '1.05rem',
-									color: '#333333',
-									marginBottom: '0.35rem',
-									fontFamily: fontFamily
-								}}>
+					<section className={PANEL} aria-live="polite">
+						<h3 className={`${PANEL_TITLE} mb-3`}>Estimate</h3>
+						<div className={`${HIGHLIGHT} inline-block px-6 py-3`}>
+							<div className="mb-1">
 								Estimated {formatQPUTime(estimatedQPU).unit}
 							</div>
-							<div style={{
-								fontSize: '2.1rem',
-								fontWeight: 'bold',
-								color: '#333333',
-								fontFamily: fontFamily
-							}}>
+							<div className="text-[2.1rem] leading-tight font-bold tabular-nums">
 								{formatQPUTime(estimatedQPU).value}
-								</div>
 							</div>
 						</div>
 
-						<div style={{textAlign: 'center', marginBottom: '1.05rem'}}>
+						<div className="mt-4">
 							<button
+								type="button"
 								onClick={() => handleAddToBasket({
 									device: selectedDevice,
 									deviceName: DEVICE_PARAMS[selectedDevice].name,
@@ -386,28 +244,16 @@ const ResourceEstimator = () => {
 									id: Date.now(),
 									timestamp: new Date().toISOString()
 								})}
-								style={{
-									backgroundColor: '#10b981', // Green color
-									color: 'white',
-									fontWeight: '500',
-									padding: '0.55rem 1.4rem',
-									borderRadius: '0.35rem',
-									border: 'none',
-									cursor: 'pointer',
-									transition: 'background-color 0.2s',
-									fontFamily: fontFamily,
-									fontSize: '1.1rem'
-								}}
+								className={BUTTON_SUCCESS}
 							>
 								Add to Basket
 							</button>
 						</div>
-					</>
+					</section>
 				)}
 			</div>
 
-			{/* */}
-			<div style={rightColumnStyle}>
+			<div className="flex min-w-0 flex-col gap-4">
 				<BasketPanel
 					basket={basket}
 					onRemoveFromBasket={handleRemoveFromBasket}
