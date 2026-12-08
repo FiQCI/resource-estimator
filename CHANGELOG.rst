@@ -2,6 +2,20 @@
 Changelog
 =========
 
+Version 0.6.0
+==========================
+
+* Turn the web app into an Astro component package, ``resource-estimator``, that the FiQCI website installs
+  from git and renders inside its own page layout. The estimator works as before.
+  * The site's header, footer and theme replace the app's own header, logo and footer. The Documentation button
+    is above the estimator.
+  * Styled with Tailwind and csc-ui tokens, with square corners like the rest of the site. Light and dark mode
+    follow the site's theme toggle.
+  * The layout follows the width of the estimator: two columns on wide screens, one on narrow ones.
+  * The documentation and its figures moved from ``public/`` to ``src/docs/``. The documentation is rendered to
+    HTML when the page is built, so the browser no longer loads a markdown renderer.
+* Stop deploying the app to GitHub Pages from this repository; ``npm run build`` now builds a demo page.
+
 Version 0.5.3
 ==========================
 
