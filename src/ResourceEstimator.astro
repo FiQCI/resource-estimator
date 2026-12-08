@@ -1,0 +1,8 @@
+---
+import 'katex/dist/katex.min.css';
+import App from './components/App.jsx';
+import { renderDocumentation } from './docs/render.js';
+
+const documentationHtml = await renderDocumentation();
+---
+<App client:load documentationHtml={documentationHtml} />
